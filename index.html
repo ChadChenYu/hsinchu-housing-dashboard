@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>新竹縣市房市五面體檢</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #edf1f4;
+        --surface: #ffffff;
+        --surface-2: #f4f7f9;
+        --ink: #15242f;
+        --muted: #5a6d7a;
+        --line: #d5dee4;
+        --accent: #0b7285;
+        --accent-ink: #ffffff;
+        --amber: #b45309;
+        --amber-bg: #fdf3e3;
+        --red: #b3352b;
+        --red-bg: #fbeae8;
+        --green: #1e7a46;
+        --green-bg: #e6f4ec;
+        --series-b: #3f7fbf;
+        --series-c: #8a9ba5;
+        --chart-grid: #dde5ea;
+        --shadow: 0 1px 3px rgba(21, 36, 47, .08), 0 6px 18px rgba(21, 36, 47, .05);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c141a;
+          --surface: #15222c;
+          --surface-2: #1a2a36;
+          --ink: #e7eff4;
+          --muted: #97aab6;
+          --line: #2b3d4a;
+          --accent: #2fb3c9;
+          --accent-ink: #08222a;
+          --amber: #f0b269;
+          --amber-bg: #3a2c14;
+          --red: #f08a80;
+          --red-bg: #3d1f1c;
+          --green: #6fd598;
+          --green-bg: #173526;
+          --series-b: #6ea8dd;
+          --series-c: #7d939f;
+          --chart-grid: #263845;
+          --shadow: 0 1px 3px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.25);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 0 18px 56px; }
+
+      /* ---------- hero ---------- */
+      .hero { padding: 40px 0 8px; }
+      .hero h1 {
+        font-family: "Noto Serif TC", "Noto Sans TC", serif;
+        font-weight: 900;
+        font-size: clamp(1.9rem, 5.4vw, 3rem);
+        line-height: 1.2;
+        margin: 0 0 12px;
+        letter-spacing: .01em;
+      }
+      .lede { font-size: clamp(1rem, 2.6vw, 1.13rem); color: var(--muted); margin: 0 0 18px; max-width: 46em; }
+      .lede strong { color: var(--ink); }
+      .meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+      .chip {
+        font-size: .82rem; color: var(--muted);
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 4px 12px; background: var(--surface);
+      }
+      .chip b { color: var(--ink); font-weight: 700; }
+
+      /* ---------- verdict strip ---------- */
+      .verdicts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 6px 0 8px; }
+      .verdict {
+        display: block; text-decoration: none; color: inherit;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 14px 14px 12px; box-shadow: var(--shadow);
+      }
+      .verdict:hover { border-color: var(--accent); }
+      .verdict .v-num { font-size: .78rem; font-weight: 700; color: var(--accent); letter-spacing: .06em; }
+      .verdict .v-name { font-weight: 900; font-size: 1.02rem; margin: 2px 0 6px; }
+      .verdict .v-line { font-size: .84rem; color: var(--muted); line-height: 1.5; }
+      .badge {
+        display: inline-block; font-size: .76rem; font-weight: 700;
+        border-radius: 999px; padding: 2px 10px; margin-top: 8px;
+      }
+      .badge.warn { color: var(--amber); background: var(--amber-bg); }
+      .badge.bad { color: var(--red); background: var(--red-bg); }
+      .badge.ok { color: var(--green); background: var(--green-bg); }
+
+      /* ---------- sections ---------- */
+      section.panel {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        box-shadow: var(--shadow);
+        padding: 26px 26px 22px; margin-top: 22px;
+      }
+      .sec-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+      .sec-num {
+        font-weight: 900; color: var(--accent); font-size: 1.5rem; line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      .sec-head h2 { font-size: 1.45rem; font-weight: 900; margin: 0; line-height: 1.3; }
+      .sec-q { color: var(--muted); font-size: .98rem; margin: 2px 0 14px; }
+      .finding {
+        border-left: 3px solid var(--accent);
+        background: var(--surface-2);
+        padding: 10px 14px; border-radius: 0 10px 10px 0;
+        font-size: .97rem; margin: 0 0 18px;
+      }
+      .finding b { font-weight: 900; }
+
+      /* controls */
+      .controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin: 4px 0 14px; }
+      .ctl-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .ctl-label { font-size: .85rem; color: var(--muted); font-weight: 700; }
+      .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface-2); }
+      .seg button {
+        appearance: none; border: 0; background: transparent; color: var(--muted);
+        font: inherit; font-size: .9rem; font-weight: 700;
+        padding: 6px 14px; cursor: pointer; min-height: 2.25rem;
+      }
+      .seg button + button { border-left: 1px solid var(--line); }
+      .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+      .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+      .chart-box { width: 100%; }
+      .chart-box svg { display: block; width: 100%; height: auto; }
+      .chart-note { font-size: .82rem; color: var(--muted); margin-top: 8px; }
+      .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .85rem; color: var(--muted); margin: 2px 0 8px; }
+      .legend .sw { display: inline-block; width: 22px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+      .legend .sw.dash { background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 9px); height: 3px; }
+
+      /* stat tiles */
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0 4px; }
+      .stat { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; }
+      .stat .s-val { font-size: 1.42rem; font-weight: 900; line-height: 1.25; font-variant-numeric: tabular-nums; }
+      .stat .s-val small { font-size: .85rem; font-weight: 700; color: var(--muted); }
+      .stat .s-lab { font-size: .82rem; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+      .body-copy { font-size: .97rem; margin: 14px 0 2px; }
+      .body-copy p { margin: 0 0 10px; }
+      .body-copy p:last-child { margin-bottom: 0; }
+
+      /* data tables in details */
+      details.data-table { margin-top: 16px; border-top: 1px dashed var(--line); padding-top: 10px; }
+      details.data-table summary { cursor: pointer; font-weight: 700; font-size: .92rem; color: var(--accent); padding: 6px 0; }
+      .tbl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px; }
+      .tbl-title { margin: 8px 0 4px; font-size: .92rem; font-weight: 900; }
+      @media (max-width: 700px) {
+        .tbl-grid { grid-template-columns: 1fr; }
+        th, td { padding: 6px 6px; }
+        table { font-size: .84rem; }
+        th { white-space: normal; line-height: 1.4; }
+        .tbl-grid table { table-layout: fixed; width: 100%; }
+        .tbl-grid td:first-child { white-space: normal; }
+      }
+      table { border-collapse: collapse; width: 100%; font-size: .88rem; font-variant-numeric: tabular-nums; }
+      th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+      th:first-child, td:first-child { text-align: left; }
+      thead th { color: var(--muted); font-weight: 700; border-bottom: 2px solid var(--line); }
+      @media (max-width: 700px) {
+        .tbl-grid th { white-space: normal; }
+      }
+
+      /* streets */
+      .street-row { display: grid; grid-template-columns: 118px 1fr 52px; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+      .street-row:last-child { border-bottom: 0; }
+      .street-name { font-weight: 700; font-size: .92rem; }
+      .street-total { text-align: right; font-variant-numeric: tabular-nums; font-size: .9rem; color: var(--muted); }
+      .stack { display: flex; height: 18px; border-radius: 5px; overflow: hidden; background: var(--surface-2); }
+      .stack > div { height: 100%; }
+      .seg-confirmed { background: var(--accent); }
+      .seg-probable { background: #7fc4cf; }
+      .seg-ambig { background: #c3cfd7; }
+      .seg-excl { background: var(--red); }
+      @media (prefers-color-scheme: dark) {
+        .seg-probable { background: #2a7d8c; }
+        .seg-ambig { background: #46586a; }
+      }
+      .stack-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .84rem; color: var(--muted); margin-bottom: 10px; }
+      .stack-legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
+
+      /* method */
+      .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 6px; }
+      .step { background: var(--surface-2); border-radius: 12px; padding: 14px 16px; }
+      .step h3 { margin: 0 0 6px; font-size: 1rem; font-weight: 900; }
+      .step h3 .n { color: var(--accent); margin-right: 6px; }
+      .step p { margin: 0; font-size: .9rem; color: var(--muted); }
+      .caveats { margin: 16px 0 0; padding-left: 1.2em; font-size: .92rem; color: var(--muted); }
+      .caveats li { margin-bottom: 6px; }
+
+      footer { margin-top: 30px; color: var(--muted); font-size: .85rem; line-height: 1.7; }
+      footer .src { border-top: 1px solid var(--line); padding-top: 14px; }
+
+      @media (max-width: 900px) {
+        .verdicts { grid-template-columns: repeat(2, 1fr); }
+        .stats { grid-template-columns: repeat(2, 1fr); }
+      }
+      @media (max-width: 560px) {
+        .wrap { padding: 0 12px 48px; }
+        section.panel { padding: 20px 16px 18px; }
+        .verdicts { grid-template-columns: 1fr; }
+        .steps { grid-template-columns: 1fr; }
+        .street-row { grid-template-columns: 96px 1fr 44px; }
+        .hero { padding-top: 28px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="hero">
+        <h1>新竹縣市房市五面體檢</h1>
+        <p class="lede">用內政部實價登錄全量資料，從五個角度檢驗新竹房市最常被討論的五個說法：<strong>交屋潮是不是假象、租金投報還剩多少、權狀單價騙了你多少、人口紅利還在不在、預售屋比中古屋貴多少</strong>。每一面都附可切換的互動圖表與逐年數據，數字全部來自下方註明的資料處理結果。</p>
+        <div class="meta-row">
+          <span class="chip">資料來源 <b>內政部實價登錄季檔 101S3–115S3（57 季）</b></span>
+          <span class="chip">竹北市買賣 <b>72,549 筆</b></span>
+          <span class="chip">新竹縣市合計 <b>285,894 筆</b></span>
+          <span class="chip">竹北中興里 <b>2,525 筆</b></span>
+          <span class="chip">成交日涵蓋 <b>2011-01-01 至 2026-08-20</b></span>
+          <span class="chip">整理日 <b>2026-12-10</b></span>
+        </div>
+
+        <nav class="verdicts" aria-label="五面結論速覽">
+          <a class="verdict" href="#lens1">
+            <div class="v-num">面向一</div>
+            <div class="v-name">交屋潮真偽</div>
+            <div class="v-line">登記量近三到五成是多年前簽約的舊預售約，近期真實成交量遠低於表面數字。</div>
+            <span class="badge warn">假象大致成立</span>
+          </a>
+          <a class="verdict" href="#lens2">
+            <div class="v-num">面向二</div>
+            <div class="v-name">投報與信用</div>
+            <div class="v-line">竹北大樓毛投報率只剩 1.6% 左右，低於一般房貸利率，形成負利差；信用管制已見效。</div>
+            <span class="badge bad">負利差</span>
+          </a>
+          <a class="verdict" href="#lens3">
+            <div class="v-num">面向三</div>
+            <div class="v-name">公設與實坪</div>
+            <div class="v-line">公設比約 34–35%，換算室內實坪單價是權狀單價的 1.7 倍，2024 年達 92.5 萬／坪。</div>
+            <span class="badge warn">實坪貴 1.7 倍</span>
+          </a>
+          <a class="verdict" href="#lens4">
+            <div class="v-num">面向四</div>
+            <div class="v-name">人口與供給</div>
+            <div class="v-line">竹北人口 2025 年後幾乎停滯；預售簽約量崩落，交屋高峰過後新供給驟減。</div>
+            <span class="badge warn">紅利熄火</span>
+          </a>
+          <a class="verdict" href="#lens5">
+            <div class="v-num">面向五</div>
+            <div class="v-name">預售剪刀差</div>
+            <div class="v-line">預售比中古貴 1.44 倍（竹北）、1.56 倍（縣市），越過 1.40 警戒線；解約量仍低。</div>
+            <span class="badge bad">越過警戒線</span>
+          </a>
+        </nav>
+      </header>
+
+      <!-- ============ 趨勢總覽 ============ -->
+      <section class="panel" id="trend">
+        <div class="sec-head"><h2>價格與成交量趨勢</h2></div>
+        <p class="sec-q">先看大盤：住宅大樓單價中位數、總價中位數與全體成交件數，2011–2026 年。2026 年成交僅統計至 8 月 20 日，件數偏低屬資料未完整。</p>
+        <div class="controls">
+          <div class="ctl-group">
+            <span class="ctl-label">資料集</span>
+            <div class="seg" role="group" aria-label="資料集">
+              <button type="button" id="ds-zb" aria-pressed="true">竹北市全量</button>
+              <button type="button" id="ds-zx" aria-pressed="false">竹北中興里</button>
+            </div>
+          </div>
+          <div class="ctl-group">
+            <span class="ctl-label">指標</span>
+            <div class="seg" role="group" aria-label="指標">
+              <button type="button" id="mt-unit" aria-pressed="true">大樓單價</button>
+              <button type="button" id="mt-total" aria-pressed="false">大樓總價</button>
+              <button type="button" id="mt-count" aria-pressed="false">成交件數</button>
+            </div>
+          </div>
+          <div class="ctl-group">
+            <span class="ctl-label">期間</span>
+            <div class="seg" role="group" aria-label="期間">
+              <button type="button" id="rg-all" aria-pressed="true">2011 起</button>
+              <button type="button" id="rg-2016" aria-pressed="false">2016 起</button>
+              <button type="button" id="rg-2020" aria-pressed="false">2020 起</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-box" id="trend-chart"></div>
+        <p class="chart-note" id="trend-note"></p>
+        <div class="stats" id="trend-stats"></div>
+        <details class="data-table">
+          <summary>查看逐年數據表（竹北全量與中興里）</summary>
+          <div class="tbl-grid">
+            <div><h4 class="tbl-title">竹北市全量</h4><table id="trend-table-zb"></table></div>
+            <div><h4 class="tbl-title">竹北中興里</h4><table id="trend-table-zx"></table></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ============ 面向一 ============ -->
+      <section class="panel" id="lens1">
+        <div class="sec-head"><span class="sec-num">01</span><h2>交屋潮真偽：登記量有多少是舊約？</h2></div>
+        <p class="sec-q">實價登錄季檔是「登記季」而非「成交季」。若一季登記的案件裡有很大比例是好幾年前簽約的預售屋交屋，表面上的成交熱度就是灌水的。</p>
+        <p class="finding">結論：<b>假象大致成立。</b>竹北近 15 季的登記案件中，舊預售約占比在 19.3%–52.9% 之間震盪，最近一季（115S3）為 40.4%；換算下來，真正的近期成交每季僅約 435–640 件，遠低於登記總數給人的印象。</p>
+        <div class="controls">
+          <div class="ctl-group">
+            <span class="ctl-label">範圍</span>
+            <div class="seg" role="group" aria-label="面向一範圍">
+              <button type="button" id="l1-zb" aria-pressed="true">竹北市</button>
+              <button type="button" id="l1-hs" aria-pressed="false">新竹縣市合計</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-box" id="lens1-chart"></div>
+        <p class="chart-note">每季登記案件中，備註含預售屋交屋或屬舊合約的占比。季別為民國年＋季（S1–S4），對應西元 2023Q1–2026Q3。滑鼠停在長條上可看該季登記件數。</p>
+        <div class="stats">
+          <div class="stat"><div class="s-val">40.4<small>%</small></div><div class="s-lab">竹北 115S3（2026Q3 登記季）舊約占比，433／1,073 件</div></div>
+          <div class="stat"><div class="s-val">49.5<small>%</small></div><div class="s-lab">竹北近 15 季最高點，114S4（2025Q4）</div></div>
+          <div class="stat"><div class="s-val">30–38<small>%</small></div><div class="s-lab">新竹縣市合計近五季舊約占比區間</div></div>
+          <div class="stat"><div class="s-val">2,250–3,100<small> 件／季</small></div><div class="s-lab">縣市合計扣除舊約後的近期成交量級</div></div>
+        </div>
+        <div class="body-copy">
+          <p>這代表看新聞或代銷口中的「單季成交破千」時要先打折：以竹北 115S3 為例，登記 1,073 件裡有 433 件是舊預售約交屋，真正反映當下買氣的是其餘約 640 件。交屋潮本身是真的（2022–2024 年每年約 1,400 件預售簽約，完工期集中在這兩年），但它證明的是過去的買氣，不是現在的。</p>
+        </div>
+      </section>
+
+      <!-- ============ 面向二 ============ -->
+      <section class="panel" id="lens2">
+        <div class="sec-head"><span class="sec-num">02</span><h2>租金投報與信用：買來租還划算嗎？</h2></div>
+        <p class="sec-q">以住宅大樓租賃實價登錄的中位數租金，對照同年買賣單價，算出毛租金投報率，再和房貸利率、央行信用數據並排看。</p>
+        <p class="finding">結論：<b>負利差確立，信用面已明顯收縮。</b>竹北大樓毛投報率從 2012 年的 2.97% 一路掉到 2024 年的 1.58%，2026 年 1.65%，低於一般房貸利率約 2.6–2.9%——租金連利息都付不滿。同時央行不動產貸款集中度從 37.61% 降到 33.73%，是逾 20 年新低。</p>
+        <div class="controls">
+          <div class="ctl-group">
+            <span class="ctl-label">範圍</span>
+            <div class="seg" role="group" aria-label="面向二範圍">
+              <button type="button" id="l2-zb" aria-pressed="true">竹北市</button>
+              <button type="button" id="l2-hs" aria-pressed="false">新竹縣市合計</button>
+            </div>
+          </div>
+        </div>
+        <div class="legend"><span><span class="sw" style="background:var(--accent)"></span>住宅大樓毛租金投報率（中位數）</span><span style="color:var(--amber)"><span class="sw dash" style="color:var(--amber)"></span>一般房貸利率帶 2.6–2.9%</span></div>
+        <div class="chart-box" id="lens2-chart"></div>
+        <p class="chart-note" id="lens2-note"></p>
+        <div class="stats">
+          <div class="stat"><div class="s-val">1.58<small>%</small></div><div class="s-lab">竹北 2024 年毛投報率（2012 年為 2.97%）</div></div>
+          <div class="stat"><div class="s-val">33.73<small>%</small></div><div class="s-lab">央行不動產貸款集中度，2026-10，逾 20 年新低（高點 37.61%，2024-06）</div></div>
+          <div class="stat"><div class="s-val">3.7<small>%</small></div><div class="s-lab">不動產貸款餘額年增率，2026-02（2024-09 為 9.4%）</div></div>
+          <div class="stat"><div class="s-val">45.32<small>%</small></div><div class="s-lab">2026-10 五大銀行新承做房貸中青安占比，創新高；當月平均利率 2.312% 是青安集中撥款的結果，不代表一般利率</div></div>
+        </div>
+        <div class="body-copy">
+          <p>投報率腰斬的主因不是租金跌，而是房價漲得比租金快：竹北大樓每坪月租金中位數從 2012 年的 463 元漲到 2024 年的 714 元（+54%），同期買賣單價漲幅遠超過這個幅度。對投資客而言，現在買進的現金流是負的，賺的是價差預期；對自住者而言，這也意味著租屋的相對成本仍低於持有成本。</p>
+        </div>
+      </section>
+
+      <!-- ============ 面向三 ============ -->
+      <section class="panel" id="lens3">
+        <div class="sec-head"><span class="sec-num">03</span><h2>公設與實坪：權狀單價騙了你多少？</h2></div>
+        <p class="sec-q">台灣大樓的單價是「總價 ÷ 權狀坪數」，權狀裡有三成多是公設。把車位與公設拆掉、只算室內面積，真正的單價長什麼樣子？</p>
+        <p class="finding">結論：<b>室內實坪單價是權狀單價的約 1.7 倍。</b>竹北住宅大樓公設比長期約 34–35%；2024 年權狀單價平均 54.2 萬／坪，室內實坪單價達 92.5 萬／坪。中興里更極端：平均權狀 80 坪的大樓，室內實坪單價平均 102.0 萬／坪。</p>
+        <div class="legend"><span><span class="sw" style="background:var(--accent)"></span>權狀單價（平均，萬／坪）</span><span><span class="sw" style="background:var(--series-b)"></span>室內實坪單價（平均，萬／坪）</span></div>
+        <div class="chart-box" id="lens3-chart"></div>
+        <p class="chart-note">竹北住宅大樓，2018–2026 年。室內單價＝總價 ÷ 室內面積（不含公設與車位）；車位價常含在總價內未拆分，室內單價屬上限估計。</p>
+        <div class="stats">
+          <div class="stat"><div class="s-val">35<small>%</small></div><div class="s-lab">竹北大樓平均公設比，2024 年（縣市合計 33%）</div></div>
+          <div class="stat"><div class="s-val">92.5<small> 萬／坪</small></div><div class="s-lab">竹北 2024 年室內實坪單價（權狀 54.2 萬）</div></div>
+          <div class="stat"><div class="s-val">2,500<small> 萬</small></div><div class="s-lab">竹北 2024 年大樓總價中位數（縣市合計 1,900 萬）</div></div>
+          <div class="stat"><div class="s-val">6.4<small>%</small></div><div class="s-lab">25 坪以下小宅占比，2025 年（2020 年僅 1.8%）——坪數沒有明顯縮水，小宅占比緩升中</div></div>
+        </div>
+        <div class="body-copy">
+          <p>看房時把廣告單價乘上 1.7，才是你在室內實際站立的每一坪的價格。另一個常見說法是「建商靠縮坪數拉總價」——數據上竹北大樓平均權狀坪數並未明顯縮小（2024 年約 59 坪），總價中位數 2,500 萬主要是單價推升的結果；中興里總價中位數更高（2024 年 3,940 萬），主因是坪數大（約 77–80 坪），單價與竹北整體相當。</p>
+        </div>
+      </section>
+
+      <!-- ============ 面向四 ============ -->
+      <section class="panel" id="lens4">
+        <div class="sec-head"><span class="sec-num">04</span><h2>人口與供給：紅利還在嗎？</h2></div>
+        <p class="sec-q">竹北房價長期的基本面故事是「人口一直移入」。把戶籍人口、預售簽約量、建使照與空屋率放在一起，檢查這個故事還成不成立。</p>
+        <p class="finding">結論：<b>人口紅利熄火，供給面先崩後縮。</b>竹北人口八年增 21.4%，但 2025 年 1 月到 2026 年 11 月只增 0.7%；新竹市同期微減 0.2%。預售簽約量從 2022–2024 年每年約 1,400 件，掉到 2025 年 268 件——交屋高峰在 2025–2027 年，之後新成屋供給將驟減。</p>
+        <div class="legend"><span><span class="sw" style="background:var(--accent)"></span>竹北市</span><span><span class="sw" style="background:var(--series-b)"></span>竹北中興里</span><span><span class="sw" style="background:var(--series-c)"></span>新竹縣</span></div>
+        <div class="chart-box" id="lens4-chart"></div>
+        <p class="chart-note">戶籍人口指數，2018 年 1 月＝100。資料點為 2018-01、2021-01、2023-01、2025-01、2026-11，橫軸依實際時間間距繪製。</p>
+        <div class="stats">
+          <div class="stat"><div class="s-val">+0.7<small>%</small></div><div class="s-lab">竹北人口增幅，2025-01 至 2026-11（2018–2026 全期 +21.4%，中興里 +45.0%）</div></div>
+          <div class="stat"><div class="s-val">268<small> 件</small></div><div class="s-lab">竹北 2025 年預售簽約量（2022–2024 年每年約 1,400 件）</div></div>
+          <div class="stat"><div class="s-val">8.7<small>%</small></div><div class="s-lab">新竹縣低度使用（空屋）住宅比率，2025 下半年，20,776 宅；新竹市 7.8%，為六都以外最低的兩個縣市</div></div>
+          <div class="stat"><div class="s-val">4,403<small> 宅</small></div><div class="s-lab">新竹縣待售新成屋，2025Q4，較上年同期減少 922 宅——庫存正在去化，不是堆積</div></div>
+        </div>
+        <div class="body-copy">
+          <p>全國住宅建照戶數已從 2022 年的 180,674 戶降到 2025 年的 138,792 戶，但使照 2025 年仍有 142,616 戶在高檔，代表完工交屋的量能還會延續一陣子，之後才會跟著建照下滑。空屋面，新竹縣市的低度用電比率在全國屬低檔，竹北市上一次有鄉鎮市區級數字是 2022 年下半年：5,610 宅、6.77%，低於當時縣平均 8.11%。</p>
+        </div>
+      </section>
+
+      <!-- ============ 面向五 ============ -->
+      <section class="panel" id="lens5">
+        <div class="sec-head"><span class="sec-num">05</span><h2>預售剪刀差：預售比中古貴多少？</h2></div>
+        <p class="sec-q">同一年、同一個市場，預售屋平均單價除以中古屋平均單價。比值越過 1.40，代表買預售付出的溢價已明顯超過「全新」的合理範圍。</p>
+        <p class="finding">結論：<b>竹北與縣市合計雙雙越線，且還在擴大。</b>竹北比值 2024 年 1.34 倍、2026 年 1.44 倍（預售 67.6 萬／坪對中古 46.8 萬／坪）；縣市合計更達 1.56 倍。但季檔裡的解約記載仍少（竹北 2024 年 17 件、縣市合計 88 件），尚未出現解約潮。</p>
+        <div class="chart-box" id="lens5-chart"></div>
+        <p class="chart-note">竹北市預售／中古平均單價比值，2019–2026 年。紅色虛線為 1.40 警戒線。2026 年為截至 8 月 20 日的成交。</p>
+        <div class="stats">
+          <div class="stat"><div class="s-val">1.44<small> 倍</small></div><div class="s-lab">竹北 2026 年預售／中古比（預售 67.6 萬 vs 中古 46.8 萬／坪）</div></div>
+          <div class="stat"><div class="s-val">1.56<small> 倍</small></div><div class="s-lab">新竹縣市合計 2026 年比值（2024 年 1.34 倍）</div></div>
+          <div class="stat"><div class="s-val">17<small> 件</small></div><div class="s-lab">竹北 2024 年預售解約記載（縣市合計 88 件）——量體小，屬個案而非潮</div></div>
+          <div class="stat"><div class="s-val">268<small> 件</small></div><div class="s-lab">竹北 2025 年預售簽約量，買氣急凍是剪刀差未再失控的主因之一</div></div>
+        </div>
+        <div class="body-copy">
+          <p>剪刀差的風險不在當下解約，而在交屋時的中古行情：若 2026 年以 67.6 萬／坪簽的預售屋在 2028 年交屋時，中古屋還停在 46–47 萬一帶，銀行鑑價與轉手價都會先打七折起算。好消息是簽約量已經先崩下來，曝險的新增速度正在放緩。</p>
+        </div>
+      </section>
+
+      <!-- ============ 街道 ============ -->
+      <section class="panel" id="streets">
+        <div class="sec-head"><h2>中興里界路拆分：2,525 筆怎麼來的</h2></div>
+        <p class="sec-q">實價登錄地址自 2020 年 5 月後不再寫里名，中興里又有一半交易落在與鄰里交界的路上。我們用三層判定把界路交易拆開：歷史地址與派出所名單做種子（同棟同號歸里）、黑名單排除、再以同單雙號門牌區間推估高機率。</p>
+        <div class="stack-legend">
+          <span><span class="sw seg-confirmed"></span>確認屬中興里</span>
+          <span><span class="sw seg-probable"></span>高機率</span>
+          <span><span class="sw seg-ambig"></span>待確認</span>
+          <span><span class="sw seg-excl"></span>排除（屬鄰里）</span>
+        </div>
+        <div id="street-list"></div>
+        <div class="stats">
+          <div class="stat"><div class="s-val">1,465<small> 筆</small></div><div class="s-lab">里內 12 條路（非界路）交易，直接計入</div></div>
+          <div class="stat"><div class="s-val">1,021<small> 筆</small></div><div class="s-lab">界路交易中確認屬中興里，另有高機率 39 筆</div></div>
+          <div class="stat"><div class="s-val">3,844<small> 筆</small></div><div class="s-lab">界路待確認（占界路 77.6%），集中在光明六路東二段與嘉興路</div></div>
+          <div class="stat"><div class="s-val">2,525<small> 筆</small></div><div class="s-lab">中興里合計＝里內 1,465＋確認 1,021＋高機率 39</div></div>
+        </div>
+        <div class="body-copy">
+          <p>待確認的大宗是整棟大樓只差一個門牌號就能定案的案件，例如文興路二段 68 號一棟就占 43 筆、嘉興路 168 巷 7 號公共設施占 50 筆。這些案件在拿到村里界圖資或建物登記謄本之前，寧可列待確認，也不硬猜——所以本頁中興里的價格統計是偏保守的下限樣本。</p>
+        </div>
+      </section>
+
+      <!-- ============ 方法 ============ -->
+      <section class="panel" id="method">
+        <div class="sec-head"><h2>資料處理方法（DEA）</h2></div>
+        <p class="sec-q">這頁所有數字都經過同一條資料工程管線，沒有即時連線、沒有估計值灌水。</p>
+        <div class="steps">
+          <div class="step"><h3><span class="n">1</span>下載</h3><p>直接下載內政部不動產交易實價查詢服務的季 ZIP 檔（免費、免登入），57 季、101S3 至 115S3，含買賣、預售、租賃三類檔案。</p></div>
+          <div class="step"><h3><span class="n">2</span>萃取與清理</h3><p>解開各縣市 CSV 後篩出新竹縣市，統一欄位格式；成交日欄位損壞的 286 筆竹北案件剔除，地址與單價做格式正規化。</p></div>
+          <div class="step"><h3><span class="n">3</span>去重與分流</h3><p>竹北買賣去重後 72,549 筆、縣市合計 285,894 筆；預售契約另行分流（竹北 9,400 筆、縣市 36,588 筆），避免與交屋登記重複計算。</p></div>
+          <div class="step"><h3><span class="n">4</span>里界拆分</h3><p>中興里以三層判定拆分界路交易（種子白名單＋黑名單＋門牌區間），得出 2,525 筆；無法判定者列待確認，不進價格統計。</p></div>
+          <div class="step"><h3><span class="n">5</span>五面分析</h3><p>五個面向各用一支分析程式對全量資料彙總：登記季舊約占比、租賃投報中位數、室內實坪換算、人口與建使照對照、預售／中古比值。</p></div>
+          <div class="step"><h3><span class="n">6</span>外部數據對照</h3><p>央行不動產貸款集中度與五大銀行新承做房貸、內政部低度用電與待售新成屋統計、戶政人口月報，均為公開統計，於 2026-12-10 彙整。</p></div>
+        </div>
+        <ul class="caveats">
+          <li>季 ZIP 是「登記期」不是「成交期」：115S3 指 2026-06-11 至 2026-09-10 登記的案件，內含較早成交的預售屋合約，面向一即在處理這個落差。</li>
+          <li>2026 年成交僅至 8 月 20 日，屬未完整年度，所有 2026 數字請連同這個前提一起讀。</li>
+          <li>室內實坪單價未拆分車位價格（車位價常含在總價內），屬上限估計。</li>
+          <li>本地全量（72,549 筆）與官方查詢總數（72,166 筆）差 383 筆，主因是資料快照時間與預售屋完工收錄時差；直接寫「中興里」的 361 筆歷史地址兩邊完全一致。</li>
+        </ul>
+      </section>
+
+      <footer>
+        <div class="src">
+          資料來源：內政部不動產交易實價查詢服務（季 ZIP 全量下載）、中央銀行不動產貸款統計、內政部低度使用住宅與待售新成屋統計、戶政司人口統計。本頁為 2026-12-10 彙整的靜態快照，數字不會自動更新；要看更新的季度，請重新跑一次資料管線後重建本頁。
+        </div>
+      </footer>
+
+    </div>
+
+    <script>
+    /* ================= 資料（全部來自 2026-12-10 的分析結果檔） ================= */
+    var YEARS = [2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026];
+    /* 竹北全量：count 全部建物型態件數；tu 住宅大樓單價中位數(萬/坪)；tt 大樓總價中位數(萬)；mt 全部總價中位數(萬) */
+    var ZB = {
+      count:[250,3483,6965,5142,4703,5752,5314,5152,5565,8016,6493,4251,4218,4114,1790,1055],
+      tu:[20.7,17.8,19.2,20.2,19.1,22.5,22.4,23.5,22.8,26.8,33.7,44.9,46.1,51.6,48.7,48.5],
+      tt:[1448,970,1180,1110,998,1020,1050,1090,1100,1235,1610,2057,2013,2500,2350,2506],
+      mt:[1436,898,1050,982,965,980,1016,1046,1068,1185,1400,1650,1785,2100,1830,2015]
+    };
+    var ZX = {
+      count:[6,150,258,393,89,217,255,186,210,192,193,142,79,79,45,31],
+      tu:[20.5,26.8,24.9,24.2,23.0,30.1,28.5,27.1,25.7,26.4,37.8,45.8,45.1,51.5,54.6,48.5],
+      tt:[1580,1731,2040,1855,1810,2436,2157,2230,2200,2308,3440,3358,2159,3940,3387,3840],
+      mt:[1415,1680,1600,1608,1445,2050,2075,2124,2093,2158,3000,1377,2000,2500,2950,3800]
+    };
+    /* 面向一：登記季舊約占比。label, 登記件數, 舊約占比% */
+    var L1_LABELS = ["2023Q1","2023Q2","2023Q3","2023Q4","2024Q1","2024Q2","2024Q3","2024Q4","2025Q1","2025Q2","2025Q3","2025Q4","2026Q1","2026Q2","2026Q3"];
+    var L1_ZB = { n:[1342,1070,1150,1236,1525,2102,1537,930,677,821,937,861,707,621,1073],
+                  s:[52.9,21.4,19.3,24.0,41.1,43.6,23.6,29.8,30.9,34.3,45.6,49.5,32.5,28.0,40.4] };
+    var L1_HS = { n:[4709,4308,5094,5607,5616,7063,6470,5328,4186,4088,3830,3584,3721,3812,4545],
+                  s:[37.1,19.7,27.7,33.7,35.7,34.6,24.3,38.6,36.1,32.1,33.5,37.1,30.4,37.7,31.9] };
+    /* 面向二：毛租金投報率 %（住宅大樓，中位數） */
+    var L2_YEARS = [2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026];
+    var L2_ZB = [2.97,2.80,2.61,2.80,2.47,2.44,2.43,2.59,2.16,1.94,1.61,1.59,1.58,1.64,1.65];
+    var L2_HS = [3.14,3.16,3.07,3.02,2.75,2.68,2.66,2.68,2.33,2.24,1.88,1.88,1.91,1.96,1.90];
+    var L2_RENT_ZB = { 2012:463, 2024:714, 2026:674 }; /* 每坪月租金中位數(元) */
+    /* 面向三：竹北大樓平均單價 萬/坪 [權狀, 室內] */
+    var L3_YEARS = [2018,2019,2020,2021,2022,2023,2024,2025,2026];
+    var L3_HEAD = [24.0,23.7,27.8,34.8,47.2,48.9,54.2,49.4,49.0];
+    var L3_INDOOR = [37.8,37.9,44.4,57.9,77.8,81.6,92.5,87.9,89.3];
+    /* 面向四：人口（戶籍） */
+    var L4_MONTHS = [0,36,60,84,94];
+    var L4_LABELS = ["2018-01","2021-01","2023-01","2025-01","2026-11"];
+    var L4_ZB = [182250,201134,210754,219752,221315];
+    var L4_ZX = [9144,11789,12469,13126,13255];
+    var L4_COUNTY = [552334,570982,582228,594910,597908];
+    /* 面向五：預售/中古比值（竹北） */
+    var L5_YEARS = [2019,2020,2021,2022,2023,2024,2025,2026];
+    var L5_RATIO = [1.511,1.278,1.348,1.428,1.362,1.344,1.347,1.444];
+    /* 界路拆分：[路名, 確認, 高機率, 待確認, 排除] */
+    var STREETS = [
+      ["光明六路東二段",198,2,1539,41],
+      ["嘉興路",69,0,881,5],
+      ["復興二路",116,15,434,0],
+      ["文興路二段",228,17,167,0],
+      ["復興三路二段",221,0,125,0],
+      ["自強南路",75,0,244,0],
+      ["福興東路二段",17,0,220,0],
+      ["復興三路一段",97,5,132,0],
+      ["文興路一段",0,0,102,0]
+    ];
+
+    /* ================= SVG 小工具 ================= */
+    var SVGNS = "http://www.w3.org/2000/svg";
+    function el(tag, attrs, parent) {
+      var n = document.createElementNS(SVGNS, tag);
+      for (var k in attrs) n.setAttribute(k, attrs[k]);
+      if (parent) parent.appendChild(n);
+      return n;
+    }
+    function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+    function fmt(n, dec) {
+      if (dec) return n.toFixed(dec);
+      return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+    function niceTicks(min, max, count) {
+      var span = max - min, step = span / count, out = [];
+      for (var i = 0; i <= count; i++) out.push(min + step * i);
+      return out;
+    }
+
+    /* 通用折線圖：series=[{label,color,data:[[x,y]...],dash}], x 為數值或類別索引 */
+    function lineChart(box, o) {
+      var W = Math.max(300, box.clientWidth || 640), H = o.height || 290;
+      var padL = 46, padR = 14, padT = 16, padB = 34;
+      var iw = W - padL - padR, ih = H - padT - padB;
+      box.innerHTML = "";
+      var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img" }, box);
+      var ink = cssVar("--ink"), muted = cssVar("--muted"), grid = cssVar("--chart-grid");
+      var xs = [], ys = [];
+      o.series.forEach(function (s) { s.data.forEach(function (p) { xs.push(p[0]); ys.push(p[1]); }); });
+      if (o.band) { ys.push(o.band[0], o.band[1]); }
+      if (o.refLines) o.refLines.forEach(function (r) { ys.push(r.y); });
+      var xMin = Math.min.apply(null, xs), xMax = Math.max.apply(null, xs);
+      var yMin = o.yMin !== undefined ? o.yMin : Math.min.apply(null, ys);
+      var yMax = o.yMax !== undefined ? o.yMax : Math.max.apply(null, ys);
+      if (o.yPad) { var pd = (yMax - yMin) * o.yPad; yMin -= pd; yMax += pd; }
+      var X = function (x) { return padL + (xMax === xMin ? iw / 2 : (x - xMin) / (xMax - xMin) * iw); };
+      var Y = function (y) { return padT + ih - (y - yMin) / (yMax - yMin) * ih; };
+      /* band */
+      if (o.band) {
+        el("rect", { x: padL, y: Y(o.band[1]), width: iw, height: Y(o.band[0]) - Y(o.band[1]), fill: cssVar("--amber"), opacity: .13 }, svg);
+        var bt = el("text", { x: padL + iw - 4, y: Y(o.band[1]) - 5, "text-anchor": "end", "font-size": 11, fill: cssVar("--amber"), "font-weight": 700 }, svg);
+        bt.textContent = o.bandLabel || "";
+      }
+      /* grid + y ticks */
+      niceTicks(yMin, yMax, 4).forEach(function (t) {
+        el("line", { x1: padL, x2: padL + iw, y1: Y(t), y2: Y(t), stroke: grid, "stroke-width": 1 }, svg);
+        var tx = el("text", { x: padL - 7, y: Y(t) + 4, "text-anchor": "end", "font-size": 11, fill: muted }, svg);
+        tx.textContent = o.yFmt ? o.yFmt(t) : fmt(t);
+      });
+      /* x labels（太密時自動疏化，首尾必留） */
+      var lastLX = -1e9, xl = o.xLabels || [];
+      xl.forEach(function (lb, li) {
+        var x = X(lb[0]);
+        if (li !== 0 && li !== xl.length - 1 && x - lastLX < 36) return;
+        lastLX = x;
+        var tx = el("text", { x: x, y: padT + ih + 22, "text-anchor": "middle", "font-size": 11, fill: muted }, svg);
+        tx.textContent = lb[1];
+      });
+      /* reference lines */
+      if (o.refLines) o.refLines.forEach(function (r) {
+        el("line", { x1: padL, x2: padL + iw, y1: Y(r.y), y2: Y(r.y), stroke: r.color, "stroke-width": 1.6, "stroke-dasharray": "6 4" }, svg);
+        var tx = el("text", { x: padL + 5, y: Y(r.y) - 6, "font-size": 11, fill: r.color, "font-weight": 700 }, svg);
+        tx.textContent = r.label;
+      });
+      /* series */
+      o.series.forEach(function (s) {
+        var pts = s.data.map(function (p) { return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" ");
+        el("polyline", { points: pts, fill: "none", stroke: s.color, "stroke-width": 2.4, "stroke-linejoin": "round", "stroke-linecap": "round", "stroke-dasharray": s.dash ? "6 4" : "none" }, svg);
+        s.data.forEach(function (p, i) {
+          var c = el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 3.4, fill: s.color, stroke: cssVar("--surface"), "stroke-width": 1.4 }, svg);
+          var tt = el("title", {}, c);
+          tt.textContent = (s.label ? s.label + " " : "") + (o.xName ? o.xName(p[0]) : p[0]) + "：" + (o.yFmt ? o.yFmt(p[1]) : p[1]);
+          if (o.endLabels && i === s.data.length - 1) {
+            var tx = el("text", { x: X(p[0]) + 2, y: Y(p[1]) - 9, "text-anchor": "end", "font-size": 12, "font-weight": 900, fill: s.color }, svg);
+            tx.textContent = o.yFmt ? o.yFmt(p[1]) : p[1];
+          }
+        });
+      });
+      return svg;
+    }
+
+    /* 通用長條圖（類別） */
+    function barChart(box, o) {
+      var W = Math.max(300, box.clientWidth || 640), H = o.height || 290;
+      var padL = 40, padR = 10, padT = 26, padB = 34;
+      var iw = W - padL - padR, ih = H - padT - padB;
+      box.innerHTML = "";
+      var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img" }, box);
+      var muted = cssVar("--muted"), grid = cssVar("--chart-grid");
+      var yMax = o.yMax, bw = iw / o.values.length;
+      niceTicks(0, yMax, 4).forEach(function (t) {
+        el("line", { x1: padL, x2: padL + iw, y1: padT + ih - t / yMax * ih, y2: padT + ih - t / yMax * ih, stroke: grid, "stroke-width": 1 }, svg);
+        var tx = el("text", { x: padL - 7, y: padT + ih - t / yMax * ih + 4, "text-anchor": "end", "font-size": 11, fill: muted }, svg);
+        tx.textContent = o.yFmt ? o.yFmt(t) : fmt(t);
+      });
+      o.values.forEach(function (v, i) {
+        var h = v / yMax * ih, x = padL + i * bw + bw * 0.18, w = bw * 0.64;
+        var r = el("rect", { x: x, y: padT + ih - h, width: w, height: h, rx: 3, fill: o.color }, svg);
+        var tt = el("title", {}, r);
+        tt.textContent = o.labels[i] + "：" + (o.titleFmt ? o.titleFmt(v, i) : v);
+        var vt = el("text", { x: x + w / 2, y: padT + ih - h - 6, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: cssVar("--ink") }, svg);
+        vt.textContent = o.yFmt ? o.yFmt(v) : fmt(v);
+        var step = o.showX === "auto" ? Math.max(1, Math.ceil(42 / bw)) : 1;
+        if (o.showX === "all" || (o.showX === "auto" && (i % step === 0 || i === o.values.length - 1))) {
+          var xt = el("text", { x: x + w / 2, y: padT + ih + 20, "text-anchor": "middle", "font-size": 10.5, fill: muted }, svg);
+          xt.textContent = o.labels[i];
+        }
+      });
+      return svg;
+    }
+
+    /* ================= 趨勢圖 ================= */
+    var trendState = { ds: "zb", metric: "unit", from: 2011 };
+    function renderTrend() {
+      var D = trendState.ds === "zb" ? ZB : ZX;
+      var box = document.getElementById("trend-chart");
+      var idx = YEARS.map(function (y, i) { return i; }).filter(function (i) { return YEARS[i] >= trendState.from; });
+      var note = document.getElementById("trend-note");
+      var stats = document.getElementById("trend-stats");
+      var accent = cssVar("--accent");
+      if (trendState.metric === "count") {
+        barChart(box, {
+          values: idx.map(function (i) { return D.count[i]; }),
+          labels: idx.map(function (i) { return String(YEARS[i]); }),
+          yMax: 9000, color: accent, height: 290, showX: "auto",
+          yFmt: function (v) { return fmt(v); },
+          titleFmt: function (v) { return fmt(v) + " 件"; }
+        });
+        note.textContent = "全部建物型態成交件數。2026 年僅至 8 月 20 日，未完整。";
+      } else {
+        var key = trendState.metric === "unit" ? "tu" : "tt";
+        var unitTxt = trendState.metric === "unit" ? " 萬／坪" : " 萬";
+        lineChart(box, {
+          series: [{ label: trendState.ds === "zb" ? "竹北" : "中興里", color: accent,
+                     data: idx.map(function (i) { return [YEARS[i], D[key][i]]; }) }],
+          xLabels: idx.map(function (i) { return [YEARS[i], String(YEARS[i])]; }),
+          yFmt: function (v) { return (trendState.metric === "unit" ? v.toFixed(0) : fmt(v)); },
+          yPad: 0.15, endLabels: true, height: 290,
+          xName: function (x) { return x + " 年"; }
+        });
+        note.textContent = (trendState.metric === "unit" ? "住宅大樓單價中位數（萬／坪）" : "住宅大樓總價中位數（萬元）") + "。點上停留可看各年數值。";
+      }
+      var last = YEARS.length - 1, y2020 = YEARS.indexOf(2020);
+      var dUnit = ((D.tu[last] - D.tu[y2020]) / D.tu[y2020] * 100);
+      stats.innerHTML =
+        statTile(D.tu[last].toFixed(1) + "<small> 萬／坪</small>", "2026 年大樓單價中位數（至 8/20）") +
+        statTile((dUnit >= 0 ? "+" : "") + dUnit.toFixed(0) + "<small>%</small>", "大樓單價中位數 vs 2020 年（" + D.tu[y2020].toFixed(1) + " 萬）") +
+        statTile(fmt(D.tt[last]) + "<small> 萬</small>", "2026 年大樓總價中位數") +
+        statTile(fmt(D.count[last]) + "<small> 件</small>", "2026 年成交件數（未完整年；2024 年 " + fmt(D.count[13]) + " 件）");
+    }
+    function statTile(val, lab) {
+      return '<div class="stat"><div class="s-val">' + val + '</div><div class="s-lab">' + lab + "</div></div>";
+    }
+    function segWire(ids, fn) {
+      ids.forEach(function (id) {
+        document.getElementById(id).addEventListener("click", function () {
+          ids.forEach(function (o) { document.getElementById(o).setAttribute("aria-pressed", o === id ? "true" : "false"); });
+          fn(id);
+        });
+      });
+    }
+    segWire(["ds-zb", "ds-zx"], function (id) { trendState.ds = id === "ds-zb" ? "zb" : "zx"; renderTrend(); });
+    segWire(["mt-unit", "mt-total", "mt-count"], function (id) { trendState.metric = id.replace("mt-", ""); renderTrend(); });
+    segWire(["rg-all", "rg-2016", "rg-2020"], function (id) { trendState.from = id === "rg-all" ? 2011 : parseInt(id.replace("rg-", ""), 10); renderTrend(); });
+
+    /* 趨勢數據表 */
+    (function () {
+      function build(id, D) {
+        var html = "<colgroup><col style=\"width:23%\"><col style=\"width:19%\"><col style=\"width:29%\"><col style=\"width:29%\"></colgroup><thead><tr><th>年</th><th>件數</th><th>大樓單價（萬／坪）</th><th>大樓總價（萬）</th></tr></thead><tbody>";
+        YEARS.forEach(function (y, i) {
+          html += "<tr><td>" + y + (y === 2026 ? "（至 8/20）" : "") + "</td><td>" + fmt(D.count[i]) + "</td><td>" + D.tu[i].toFixed(1) + "</td><td>" + fmt(D.tt[i]) + "</td></tr>";
+        });
+        document.getElementById(id).innerHTML = html + "</tbody>";
+      }
+      build("trend-table-zb", ZB);
+      build("trend-table-zx", ZX);
+    })();
+
+    /* ================= 面向一 ================= */
+    var l1Scope = "zb";
+    function renderLens1() {
+      var D = l1Scope === "zb" ? L1_ZB : L1_HS;
+      barChart(document.getElementById("lens1-chart"), {
+        values: D.s, labels: L1_LABELS, yMax: 60, color: cssVar("--accent"), height: 290, showX: "auto",
+        yFmt: function (v) { return v.toFixed(0) + "%"; },
+        titleFmt: function (v, i) { return "登記 " + fmt(D.n[i]) + " 件，舊約 " + v.toFixed(1) + "%"; }
+      });
+    }
+    segWire(["l1-zb", "l1-hs"], function (id) { l1Scope = id === "l1-zb" ? "zb" : "hs"; renderLens1(); });
+
+    /* ================= 面向二 ================= */
+    var l2Scope = "zb";
+    function renderLens2() {
+      var D = l2Scope === "zb" ? L2_ZB : L2_HS;
+      lineChart(document.getElementById("lens2-chart"), {
+        series: [{ label: l2Scope === "zb" ? "竹北" : "縣市合計", color: cssVar("--accent"),
+                   data: L2_YEARS.map(function (y, i) { return [y, D[i]]; }) }],
+        xLabels: L2_YEARS.map(function (y) { return [y, String(y)]; }),
+        yMin: 0, yMax: 3.6, band: [2.6, 2.9], bandLabel: "一般房貸利率 2.6–2.9%",
+        yFmt: function (v) { return v.toFixed(1) + "%"; },
+        endLabels: true, height: 290, xName: function (x) { return x + " 年"; }
+      });
+      document.getElementById("lens2-note").textContent = l2Scope === "zb"
+        ? "竹北租賃案件共 6,800 筆。2024 年每坪月租金中位數 714 元，投報率 1.58%；投報率自 2021 年起跌破利率帶下緣。"
+        : "新竹縣市合計租賃案件共 19,269 筆。2024 年投報率 1.91%，同樣低於利率帶；跌破時間約在 2022 年。";
+    }
+    segWire(["l2-zb", "l2-hs"], function (id) { l2Scope = id === "l2-zb" ? "zb" : "hs"; renderLens2(); });
+
+    /* ================= 面向三 ================= */
+    function renderLens3() {
+      lineChart(document.getElementById("lens3-chart"), {
+        series: [
+          { label: "權狀單價", color: cssVar("--accent"), data: L3_YEARS.map(function (y, i) { return [y, L3_HEAD[i]]; }) },
+          { label: "室內實坪單價", color: cssVar("--series-b"), data: L3_YEARS.map(function (y, i) { return [y, L3_INDOOR[i]]; }) }
+        ],
+        xLabels: L3_YEARS.map(function (y) { return [y, String(y)]; }),
+        yMin: 0, yFmt: function (v) { return v.toFixed(0); }, endLabels: true, height: 290,
+        xName: function (x) { return x + " 年"; }
+      });
+    }
+
+    /* ================= 面向四 ================= */
+    function renderLens4() {
+      function idx(arr) { return arr.map(function (v, i) { return [L4_MONTHS[i], v / arr[0] * 100]; }); }
+      lineChart(document.getElementById("lens4-chart"), {
+        series: [
+          { label: "竹北市", color: cssVar("--accent"), data: idx(L4_ZB) },
+          { label: "中興里", color: cssVar("--series-b"), data: idx(L4_ZX) },
+          { label: "新竹縣", color: cssVar("--series-c"), data: idx(L4_COUNTY) }
+        ],
+        xLabels: L4_MONTHS.map(function (m, i) { return [m, L4_LABELS[i]]; }),
+        yFmt: function (v) { return v.toFixed(0); }, yPad: 0.1, endLabels: true, height: 290,
+        xName: function (x) { var i = L4_MONTHS.indexOf(x); return L4_LABELS[i]; }
+      });
+    }
+
+    /* ================= 面向五 ================= */
+    function renderLens5() {
+      lineChart(document.getElementById("lens5-chart"), {
+        series: [{ label: "竹北 預售／中古", color: cssVar("--accent"),
+                   data: L5_YEARS.map(function (y, i) { return [y, L5_RATIO[i]]; }) }],
+        xLabels: L5_YEARS.map(function (y) { return [y, String(y)]; }),
+        yMin: 1.1, yMax: 1.6,
+        refLines: [{ y: 1.40, label: "警戒線 1.40", color: cssVar("--red") }],
+        yFmt: function (v) { return v.toFixed(2); }, endLabels: true, height: 290,
+        xName: function (x) { return x + " 年"; }
+      });
+    }
+
+    /* ================= 街道 ================= */
+    (function () {
+      var box = document.getElementById("street-list");
+      var html = "";
+      STREETS.forEach(function (s) {
+        var total = s[1] + s[2] + s[3] + s[4];
+        function pct(v) { return (v / total * 100).toFixed(1); }
+        html += '<div class="street-row"><div class="street-name">' + s[0] + '</div><div class="stack" role="img" aria-label="' +
+          s[0] + "：確認 " + s[1] + " 筆、高機率 " + s[2] + " 筆、待確認 " + s[3] + " 筆、排除 " + s[4] + ' 筆">' +
+          (s[1] ? '<div class="seg-confirmed" style="width:' + pct(s[1]) + '%"></div>' : "") +
+          (s[2] ? '<div class="seg-probable" style="width:' + pct(s[2]) + '%"></div>' : "") +
+          (s[3] ? '<div class="seg-ambig" style="width:' + pct(s[3]) + '%"></div>' : "") +
+          (s[4] ? '<div class="seg-excl" style="width:' + pct(s[4]) + '%"></div>' : "") +
+          '</div><div class="street-total">' + fmt(total) + " 筆</div></div>";
+      });
+      box.innerHTML = html;
+    })();
+
+    /* ================= 啟動與重繪 ================= */
+    function renderAll() { renderTrend(); renderLens1(); renderLens2(); renderLens3(); renderLens4(); renderLens5(); }
+    var resizeTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(renderAll, 180);
+    });
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      if (mq.addEventListener) mq.addEventListener("change", renderAll);
+    }
+    renderAll();
+    </script>
+  </body>
+</html>
